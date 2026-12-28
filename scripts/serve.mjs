@@ -6,7 +6,7 @@ import path from 'node:path';
 // Review aid, never shipped: http://127.0.0.1:<port>/unlock-all opens every puzzle there; saves at localhost stay separate.
 const unlock = `<script>localStorage['rewild.quiet-creek.v1'] ??= JSON.stringify({ game: null, prefs: { motion: 'system', contrast: false }, completed: 95, runs: {}, legacyGame: null }); location.replace('/');</script>`;
 const root = path.resolve(import.meta.dirname, '../public');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
 http.createServer(async (request, response) => {
   if (request.url === '/unlock-all' && request.headers.host?.startsWith('127.0.0.1')) return response.writeHead(200, { 'Content-Type': 'text/html' }).end(unlock);
   try {

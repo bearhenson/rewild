@@ -1,5 +1,11 @@
 Rewild — changelog
 
+## 0.3.1
+
+- Made the crochet black bear the game's icon.
+- Shared links now show the title screen with the crocheted logo.
+- Remade the kingfisher in side view, so its face and long beak match.
+
 ## 0.3.0
 
 - Remade the whole game to look handmade: crochet animals to match, a stitched linen board, a crocheted logo and a new rounded font.
