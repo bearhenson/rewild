@@ -250,7 +250,9 @@ function goals(progress = game, animated = false) {
   landscape(progress, animated);
 }
 
+let updated = false;
 function setScreen(next) {
+  if (updated && next === 'title') return location.reload();
   if (screen === 'atlas') listening = false;
   screen = next;
   if (next !== 'rest') legacyRest = false;
@@ -590,6 +592,9 @@ setInterval(() => {
 }, 2400);
 load(); applyPrefs(); setScreen('title');
 if ('serviceWorker' in navigator) {
+  // A new version takes over on the title screen, never in the middle of a puzzle.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { updated = true; if (screen === 'title') location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.ready.then(registration => registration.update()).catch(() => {}); });
   navigator.serviceWorker.register('./sw.js').catch(() => {
     if (!storageFailed) notice('Offline play is not ready in this browser. Keep this page open, or reconnect before returning.');
   });

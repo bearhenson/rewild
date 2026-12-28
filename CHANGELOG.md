@@ -1,5 +1,11 @@
 Rewild — changelog
 
+## 0.3.2
+
+- Fixed the game staying on an old version after an update. New versions now show on the first visit with a connection, and saved progress is kept.
+- Fixed the bear icon missing when adding the game to the Home Screen.
+- Art and sound are saved for offline play in the background.
+
 ## 0.3.1
 
 - Made the crochet black bear the game's icon.

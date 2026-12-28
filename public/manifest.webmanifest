@@ -1,0 +1,12 @@
+{
+  "name": "Rewild",
+  "short_name": "Rewild",
+  "description": "Match a little. Grow a world.",
+  "start_url": "./",
+  "background_color": "#f0a93c",
+  "theme_color": "#6fa6c9",
+  "icons": [
+    { "src": "./assets/icon/bear-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icon/bear-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
