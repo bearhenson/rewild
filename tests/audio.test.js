@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CreekAudio } from '../public/audio.js';
-import { visitors } from '../public/art.js';
 
 class FakeAudio {
   constructor(src) { this.src = src; this.paused = true; this.plays = 0; }
@@ -83,15 +82,4 @@ test('a pending play cannot restart muted audio; playback failure leaves gamepla
   assert.equal(errors.length, 1);
   failed.configure({ ...enabled, effects: false, ambience: false });
   assert.equal(failed.effect.paused, true);
-});
-
-test('wildlife milestones work independently and the restored creek has seven kinds of visitor', () => {
-  assert.deepEqual(visitors(0, 0), []);
-  assert.deepEqual(visitors(0, 4), ['songbirds']);
-  assert.deepEqual(visitors(4, 4), ['songbirds', 'a bee']);
-  assert.deepEqual(visitors(8, 0), ['a frog']);
-  assert.ok(visitors(0, 8).includes('a butterfly'));
-  assert.ok(visitors(12, 0).includes('a fish'));
-  assert.equal(visitors(12, 12).length, 7);
-  assert.deepEqual(visitors(90, 90), visitors(12, 12));
 });

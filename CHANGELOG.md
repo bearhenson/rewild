@@ -1,5 +1,14 @@
 Rewild — changelog
 
+## 0.3.0
+
+- Remade the whole game to look handmade: crochet animals to match, a stitched linen board, a crocheted logo and a new rounded font.
+- Gave each chapter its own cast of six critters, 24 in all.
+- Added four oil paintings that grow from a pencil sketch over each chapter's 24 puzzles. Matching paints in plants and surroundings, and winning brings animals.
+- Added the painting after every win, and at each finished place in the Atlas.
+- Made animation smoother and fixed skipping in the music and nature loops.
+- Existing progress carries over.
+
 ## 0.2.0
 
 - Added a complete 96-puzzle journey through four Olympic-inspired chapters, with 16 restoration milestones, chapter unlocks, replay, saved per-level runs and a connected watershed finale.

@@ -1,15 +1,59 @@
 import { CHAPTERS } from './chapters.js';
 
+// Stands in for an <audio> element, whose loop leaves a small silence each time round. Web Audio loops to the exact sample.
+let context;
+class Track {
+  constructor(src) { Object.assign(this, { src, loop: false, paused: true, currentTime: 0, playbackRate: 1, level: 1 }); }
+
+  get volume() { return this.level; }
+  set volume(level) {
+    this.level = level;
+    this.playing?.gain.gain.setTargetAtTime(level, context.currentTime, 0.015);
+  }
+
+  load() {
+    context ??= new AudioContext();
+    this.buffer ??= fetch(this.src).then(response => {
+      if (!response.ok) throw new Error('sound missing');
+      return response.arrayBuffer();
+    }).then(data => context.decodeAudioData(data)).catch(error => { this.buffer = null; throw error; });
+    return this.buffer;
+  }
+
+  async play() {
+    this.paused = false;
+    const turn = this.turn = Symbol(), loading = this.load();
+    // Must be asked for inside the tap itself, before anything is awaited.
+    if (context.state !== 'running') context.resume().catch(() => {});
+    const buffer = await loading;
+    if (this.turn !== turn) return;
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer; source.loop = this.loop; source.playbackRate.value = this.playbackRate;
+    gain.gain.value = this.level;
+    source.connect(gain).connect(context.destination);
+    source.start(0, this.currentTime % buffer.duration);
+    this.playing = { source, gain, from: context.currentTime - this.currentTime };
+  }
+
+  pause() {
+    this.paused = true; this.turn = null;
+    if (!this.playing) return;
+    const { source, gain, from } = this.playing, now = context.currentTime;
+    this.currentTime = now - from; this.playing = null;
+    // A few milliseconds of fade, so stopping never clicks.
+    gain.gain.setTargetAtTime(0, now, 0.01); source.stop(now + 0.06);
+  }
+}
+
 export class CreekAudio {
-  constructor(onUnavailable, AudioElement = Audio) {
+  constructor(onUnavailable, AudioElement = Track) {
     this.tracks = CHAPTERS.map(chapter => {
       const music = new AudioElement(`./assets/audio/${chapter.id}-music.wav`);
       const ambience = new AudioElement(`./assets/audio/${chapter.ambience}`);
-      for (const track of [music, ambience]) { track.loop = true; track.preload = 'none'; track.volume = 0; }
+      for (const track of [music, ambience]) { track.loop = true; track.volume = 0; }
       return { music, ambience };
     });
     this.effect = new AudioElement('./assets/audio/match.wav');
-    this.effect.preload = 'none';
     this.onUnavailable = onUnavailable;
     this.unlocked = false;
     this.failed = false;
@@ -26,6 +70,7 @@ export class CreekAudio {
 
   unlock() {
     this.unlocked = true;
+    if (this.settings.effects) this.effect.load?.()?.catch(() => {});
     this.failed = false;
     this.sync();
   }
@@ -100,7 +145,6 @@ export class CreekAudio {
     this.effect.currentTime = 0;
     this.effect.volume = (this.settings.effectsVolume ?? 0.3) * (soft ? 0.4 : 1);
     this.effect.playbackRate = soft ? 1.35 : Math.min(1.35, 1 + level * 0.08);
-    this.effect.preservesPitch = false;
     this.start(this.effect, 'effects');
   }
 

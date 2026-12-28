@@ -1,8 +1,16 @@
 Rewild — verification
 
-Version 0.2.0
+Version 0.3.0
 
-## Passed
+## Passed for 0.3.0
+
+- Eighteen Node tests, including the 96 winning paths, painting progress, and every art file being present and saved for offline play.
+- All 96 puzzles won through the real interface in headless Chromium, including the finale.
+- 60 frames a second with no frame over 34 ms during six live moves in Safari's engine on a Mac, at desktop and phone sizes.
+- Rendered play, wins and Atlas at phone, tablet and desktop sizes in both orientations, with no measured horizontal overflow. Text at 200%, reduced motion and offline reload also passed.
+- A phone-size contrast scan found no text under 4.5:1, or 3:1 for large text.
+
+## Passed for 0.2.0
 
 - Fourteen Node tests, including all 96 distinct fixed designs replayed to victory within normal budgets. Intermediate boards settle, remain playable when unfinished and pass save validation; all cleared resources are credited once.
 - Rain Shower creation and chained row/column overlaps; dry-ground irrigation; litter clearing; Water-only channel opening; terrain/mask/special validation; gentle-mode budgets; sequential unlocks; replay not skipping progress; per-level runs and legacy muted-save migration.
@@ -13,6 +21,6 @@ Version 0.2.0
 
 ## Not verified
 
-Physical-device Safari/VoiceOver, actual browser zoom and OS interruption handling, compact phone touch accuracy, family comprehension/enjoyment, chapter-wide difficulty balance, subjective audio and final art/brand approval. Viewport testing is emulation, not real-device evidence. Winning fixtures establish solvability, not human play balance. No accessibility-conformance claim.
+Physical-device Safari/VoiceOver, actual browser zoom and OS interruption handling, compact phone touch accuracy, family comprehension/enjoyment, chapter-wide difficulty balance, and subjective audio. Viewport testing is emulation, not real-device evidence. Winning fixtures establish solvability, not human play balance. No accessibility-conformance claim.
 
 Release publication is checked separately against the exact deployed commit; passing local tests alone does not establish that a site is live.

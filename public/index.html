@@ -3,88 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f3e7">
+  <meta name="theme-color" content="#6fa6c9">
   <meta name="description" content="Match a little. Grow a world. 96 cozy puzzles through an Olympic-inspired watershed, from mountain to ocean.">
   <title>Rewild — Match a little. Grow a world.</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body data-screen="title">
   <a class="skip" href="#main">Skip to game</a>
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="Rewild home"><img src="./assets/wordmark.svg" alt="Rewild" width="139" height="35"></a>
-    <span class="edition">A LITTLE MORE LIFE</span>
-    <div class="header-actions"><button id="sound" class="quiet-button" type="button" aria-pressed="true">Sound on</button><button id="pause" class="quiet-button" type="button">Options</button></div>
-  </header>
+  <canvas id="scene" class="scene" role="img" aria-label="A painted mountain river"></canvas>
   <main id="main" tabindex="-1">
-    <div class="chapter-line"><span id="chapter-location">III <span class="divider">/</span> THE SALMON RIVER</span><span id="chapter-state">A place to begin</span></div>
-    <div id="notice" role="status" hidden></div>
-    <p id="sound-status" class="sound-status" role="status" aria-live="polite"></p>
-    <div class="stage">
-      <section class="world" aria-label="Your creek habitat">
-        <div class="scene-mat"><div id="scene" class="scene" data-water="0" data-seeds="0"><img src="./assets/creek.svg" alt="A quiet creek bed among layered mountains, fir trees and ferns."></div><span class="scene-label" id="scene-label">A little stillness. A little possibility.</span></div>
-        <p id="wildlife-note" class="wildlife-note" role="status" aria-live="polite">A quiet creek. Who might visit?</p>
-        <div class="field-note"><span class="note-number">FIELD NOTE 01</span><p id="field-note">Every little match makes room for something new.</p><span class="tiny-sprout" aria-hidden="true">⌁</span></div>
-      </section>
-      <section class="play-panel" aria-label="The Quiet Creek game">
-        <div id="welcome">
-          <span class="eyebrow">A SMALL WORLD, WAITING FOR YOU</span>
-          <h1><img src="./assets/wordmark.svg" alt="Rewild" width="464" height="116"></h1>
-          <p class="tagline">Match a little. Grow a world.</p>
-          <div class="intro"><h2 id="welcome-place">The Alpine Edge</h2><p id="welcome-copy">Follow one small stream from the mountains to the sea.</p></div>
-          <button id="start" class="primary" type="button">Bring the creek to life <span aria-hidden="true">↗</span></button>
-          <button id="visit" class="text-button" type="button" hidden>Revisit your restored Quiet Creek prototype</button>
-          <button id="explore" class="text-button" type="button">Follow the water, mountain to sea <span aria-hidden="true">↗</span></button>
-          <p class="small-print">96 little places. No timer. Take your time.</p>
-          <div id="token-line" class="token-line" aria-label="Water, Seed, Flower, Sunlight, Soil and Shelter"></div>
-        </div>
-        <div id="puzzle" hidden>
-          <div class="puzzle-heading"><div><span id="level-kicker" class="eyebrow">LET A LITTLE LIFE IN</span><h1 id="level-title" class="chapter-title">First Melt</h1></div><div class="moves"><strong id="moves">20</strong><span>moves left</span></div></div>
-          <div id="goals" class="goals" aria-label="Restoration goals"></div>
-          <p id="level-rule" class="level-rule"></p>
-          <div class="board-wrap"><div id="board" class="board" role="group" aria-label="Match-3 board, 8 rows by 8 columns. Arrow keys move focus; Enter or Space selects a tile." aria-describedby="instructions"></div><span id="combo" class="cascade-badge" aria-hidden="true" hidden></span></div>
-          <div class="board-footer"><p id="instructions">Swap neighbors. Match 3 or more.</p><button id="hint" class="quiet-button" type="button">Hint <span aria-hidden="true">✧</span></button></div>
-          <p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-          <details class="puzzle-guide"><summary>How this puzzle works</summary><p>Tap a tile, then a neighbor, or drag to swap. Match 3 or more identical shapes. A swap without a match costs no move. Hints and retries are free.</p><p>Match 4 to create a striped Rain Shower. Match that tile’s resource again to clear its row or column. Each resource counts once.</p><p>Cracked ground needs Water cleared on that cell. Clear litter by matching beside it. Blue human-made barriers need Water matched beside them. Natural logs and driftwood stay in the landscape.</p><p>Keyboard: arrow keys move focus; Enter or Space selects; Escape clears selection. Gentle mode in Options adds 8 moves when starting or retrying a puzzle.</p></details>
-        </div>
-        <div id="ending" hidden>
-          <span id="ending-kicker" class="eyebrow">A LITTLE MORE LIFE</span>
-          <h1 id="ending-title" class="ending-title" tabindex="-1">The creek is<br>coming alive.</h1>
-          <p id="ending-copy" class="ending-copy">A dragonfly has found the creek.</p>
-          <button id="ending-primary" class="primary" type="button">Stay a while <span aria-hidden="true">↗</span></button>
-          <button id="ending-secondary" class="text-button" type="button">Stay a while</button>
-          <button id="ending-atlas" class="text-button" type="button">Living atlas</button>
-        </div>
-      </section>
-    </div>
+    <section id="welcome" aria-labelledby="game-name">
+      <h1 id="game-name"><img src="./assets/art/logo.webp" alt="Rewild" width="1300" height="468"></h1>
+      <p class="tagline">Match a little. Grow a world.</p>
+      <button id="start" class="primary" type="button">Play</button>
+      <p id="welcome-place" class="place"></p>
+      <button id="visit" class="secondary" type="button" hidden>Revisit the Quiet Creek</button>
+      <button id="explore" class="secondary" type="button">See the map</button>
+      <div id="token-line" class="token-line" role="img"></div>
+    </section>
+    <section id="puzzle" aria-label="Puzzle" hidden>
+      <div class="heading"><h2 id="level-title" class="paper">First Melt</h2><p id="level-kicker"></p></div>
+      <div class="moves"><img src="./assets/art/ball.webp" alt="" width="320" height="320"><p><strong id="moves">20</strong> <span>moves</span></p></div>
+      <p id="level-rule" class="paper"></p>
+      <div id="goals" class="goals paper" role="group" aria-label="Goals"></div>
+      <div class="board-wrap"><div id="board" class="board" role="group" aria-label="Match-3 board, 8 rows by 8 columns. Arrow keys move focus; Enter or Space selects a critter."></div><span id="combo" aria-hidden="true" hidden></span></div>
+      <p id="feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+    <section id="ending" class="paper" aria-labelledby="ending-title" hidden>
+      <p id="ending-kicker" class="kicker"></p>
+      <h2 id="ending-title" tabindex="-1"></h2>
+      <p id="ending-copy"></p>
+      <div class="actions"><button id="ending-primary" class="primary" type="button"></button><button id="ending-secondary" class="secondary" type="button"></button><button id="ending-atlas" class="secondary" type="button">See the map</button></div>
+    </section>
     <section id="atlas" class="atlas" aria-labelledby="atlas-title" hidden>
-      <div class="atlas-heading"><div><span class="eyebrow">ONE WATERSHED. A WORLD OF SMALL WONDERS.</span><h1 id="atlas-title" tabindex="-1">Follow the water.</h1><p>From snow-bright meadows to the wild Pacific.</p></div><button id="atlas-back" class="quiet-button" type="button">Back to your creek</button></div>
+      <div class="atlas-heading"><div><span class="eyebrow">Mountain to sea</span><h1 id="atlas-title" tabindex="-1">Follow the water.</h1><p>From snow-bright meadows to the wild Pacific.</p></div><button id="atlas-back" class="quiet-button" type="button">Back</button></div>
       <div id="chapter-path" class="chapter-path" role="group" aria-label="The four chapters, from mountain to ocean"></div>
       <div class="chapter-preview">
-        <div class="chapter-art"><div id="chapter-art" class="scene atlas-landscape" role="img" aria-label="The Alpine Edge"></div><span class="preview-caption">AN OLYMPIC PENINSULA–INSPIRED JOURNEY</span></div>
-        <div class="chapter-story"><span id="chapter-number" class="eyebrow"></span><h2 id="chapter-name" aria-live="polite"></h2><p id="chapter-subtitle" class="chapter-subtitle"></p><p id="chapter-note" class="chapter-note"></p><p id="chapter-sound" class="chapter-sound"></p><button id="listen" class="quiet-button" type="button" aria-pressed="false">Listen to this place</button><p id="chapter-progress" class="preview-note"></p><button id="atlas-play" class="primary" type="button">Play the next place <span aria-hidden="true">↗</span></button><button id="atlas-observe" class="text-button" type="button" hidden>Stay with this habitat</button></div>
+        <div class="chapter-art"><canvas id="chapter-art" role="img" aria-label="" width="1600" height="1000"></canvas></div>
+        <div class="chapter-story"><span id="chapter-number" class="eyebrow"></span><h2 id="chapter-name" aria-live="polite"></h2><div id="chapter-critters" class="chapter-critters" role="img"></div><p id="chapter-subtitle" class="chapter-subtitle"></p><p id="chapter-note" class="chapter-note"></p><p id="chapter-sound" class="chapter-sound"></p><button id="listen" class="quiet-button" type="button" aria-pressed="false">Listen to this place</button><p id="chapter-progress" class="preview-note"></p><button id="atlas-play" class="primary" type="button">Play the next place</button><button id="atlas-observe" class="text-button" type="button" hidden>Stay with this habitat</button></div>
       </div>
       <div id="level-path" class="level-path" aria-label="Chapter puzzles"></div>
       <p class="atlas-footnote">Inspired by a day among the Hoh’s mosses and Ruby Beach’s sea stacks. An imagined watershed, made by hand.</p>
     </section>
-    <section id="finale" class="finale" aria-labelledby="finale-title" hidden><span class="eyebrow">96 SMALL PLACES. ONE LIVING WATERSHED.</span><h1 id="finale-title" tabindex="-1">From a little meltwater<br>to the wide Pacific.</h1><p class="finale-copy">Meadow to moss. River to sea. And the possibility of a salmon’s journey home.</p><div id="finale-scenes" class="finale-scenes"></div><p class="tagline">Match a little. Grow a world.</p><p>There is no next task. Stay with the ocean, or revisit any place along the water.</p><div class="finale-actions"><button id="finale-stay" class="primary" type="button">Stay by the ocean ↗</button><button id="finale-atlas" class="quiet-button" type="button">Visit the living atlas</button></div></section>
-    <div id="rest-controls" hidden><p>No next move. Just this little moment.</p><button id="leave" class="quiet-button" type="button">Keep exploring <span aria-hidden="true">↗</span></button></div>
+    <section id="finale" class="finale" aria-labelledby="finale-title" hidden><span class="eyebrow">All 96 places restored</span><h1 id="finale-title" tabindex="-1">From a little meltwater<br>to the wide Pacific.</h1><p class="finale-copy">Meadow to moss. River to sea. And the possibility of a salmon’s journey home.</p><div id="finale-scenes" class="finale-scenes"></div><p class="tagline">Match a little. Grow a world.</p><p>There is no next task. Stay with the ocean, or revisit any place along the water.</p><div class="finale-actions"><button id="finale-stay" class="primary" type="button">Stay by the ocean</button><button id="finale-atlas" class="quiet-button" type="button">Visit the living atlas</button></div></section>
+    <div id="rest-controls" class="paper" hidden><h2 id="rest-title"></h2><p id="rest-place" class="kicker"></p><div class="actions"><button id="replay" class="secondary" type="button">Play again</button><button id="leave" class="secondary" type="button">Back to the map</button></div></div>
   </main>
-  <footer class="site-footer"><span>MATCH A LITTLE. GROW A WORLD.</span><span id="campaign-status">0 / 96 places restored</span></footer>
+  <nav class="tools" aria-label="Game controls">
+    <button id="pause" type="button" aria-label="Pause and options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="map" type="button" aria-label="Map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 5-2 6 2 5-2v14l-5 2-6-2-5 2V6ZM9 4v14M15 6v14"/></svg></button>
+    <button id="hint" type="button" aria-label="Hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.6 1.2.6 2.2h6c0-1 0-1.7.6-2.2A6 6 0 0 0 12 3Z"/></svg></button>
+    <button id="sound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+  </nav>
+  <div class="notices"><p id="notice" class="paper" role="status" hidden></p><p id="sound-status" class="paper" role="status" aria-live="polite"></p></div>
   <dialog id="options" aria-labelledby="options-title">
     <form method="dialog"><div class="dialog-heading"><h2 id="options-title">A little pause</h2><button class="quiet-button" aria-label="Close options" value="close">Close</button></div></form>
-    <p>Your place along the water will be right here.</p>
+    <details class="puzzle-guide"><summary>How to play</summary><p>Tap a critter, then a neighbor, or drag to swap. Line up 3 or more of the same critter. A swap that makes no line costs nothing, and hints and retries are free.</p><p>Every chapter has its own six critters. One of them is the water helper: snowshoe hares in the Alpine Edge, tree frogs in the Hall of Mosses, otters on the Salmon River and orcas in the Wild Pacific.</p><p>Later on, line up 4 to make a rain shower; match it again to clear its whole line. Match a chapter’s water helper on cracked ground or beside barriers. Match anything beside litter to clear it.</p><p>Keyboard: arrow keys move, Enter or Space selects, Escape clears the selection.</p></details>
     <label class="setting"><span>Gentle mode <small>8 extra moves on your next puzzle or retry</small></span><input id="gentle" type="checkbox"></label>
     <label class="setting" for="motion"><span>Motion</span><select id="motion"><option value="system">Follow system</option><option value="reduce">Reduced</option><option value="full">Full</option></select></label>
-    <label class="setting"><span>Stronger tile outlines</span><input id="contrast" type="checkbox"></label>
+    <label class="setting"><span>Stronger outlines</span><input id="contrast" type="checkbox"></label>
     <div class="audio-setting"><label class="setting"><span>Music</span><input id="music" type="checkbox"></label><label class="volume"><span>Music volume</span><input id="music-volume" type="range" min="0" max="100" step="5" value="35"></label></div>
     <div class="audio-setting"><label class="setting"><span>Nature ambience</span><input id="ambience" type="checkbox"></label><label class="volume"><span>Nature volume</span><input id="ambience-volume" type="range" min="0" max="100" step="5" value="50"></label></div>
     <div class="audio-setting"><label class="setting"><span>Match sounds</span><input id="effects" type="checkbox"></label><label class="volume"><span>Effects volume</span><input id="effects-volume" type="range" min="0" max="100" step="5" value="30"></label></div>
     <p class="dialog-note">Music, nature and match sounds can be adjusted separately. Sound starts when you play or choose Listen. Pausing and backgrounding stop it. Every discovery is visible, too.</p>
     <button id="mute-all" class="quiet-button" type="button">Mute all sound</button>
-    <button id="resume" class="primary" type="button">Back to the creek</button>
-    <button id="home" class="text-button" type="button">Stop &amp; Exit</button>
+    <button id="resume" class="primary" type="button">Keep playing</button>
+    <button id="home" class="text-button" type="button">Leave for the title screen</button>
   </dialog>
 </body>
 </html>
