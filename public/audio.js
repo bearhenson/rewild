@@ -72,6 +72,8 @@ export class CreekAudio {
     this.unlocked = true;
     if (this.settings.effects) this.effect.load?.()?.catch(() => {});
     this.failed = false;
+    // After a lock or a call, iPhone and iPad hold sound back until the next touch.
+    if (context && context.state !== 'running') context.resume().catch(() => {});
     this.sync();
   }
 

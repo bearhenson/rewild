@@ -9,7 +9,7 @@ test('every chapter has its own six critters, each with art that is also saved f
   const offline = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), seen = new Set();
   for (const chapter of CHAPTERS) {
     assert.equal(chapter.critters.length, TYPES.length);
-    const art = [...chapter.critters.map(c => c.art), ...[0, 1, 2, 3].map(n => chapter.id + n),
+    const art = [...chapter.critters.map(c => c.art), ...[0, 1, 2, 3, 4, 5].map(n => chapter.id + n),
       ...ADDITIONS[chapter.id].flatMap((_, i) => ['a', 'b'].map(part => chapter.id + String(i + 2).padStart(2, '0') + part))];
     for (const name of art) {
       assert.ok(fs.existsSync(new URL(`../public/assets/art/${name}.webp`, import.meta.url)), name);

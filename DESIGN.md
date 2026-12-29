@@ -8,7 +8,7 @@ For casual puzzle players, nature lovers and families on iPhone, iPad and Mac br
 
 Everything looks handmade. The pieces are crochet animals with visible stitches, bead eyes and distinct silhouettes, and each chapter has its own cast of six. The board is stitched linen, the logo is crocheted, and the bundled Grandstander font keeps text friendly and readable.
 
-Behind the board is an oil painting, one per chapter. Puzzle 1 takes it from a pencil sketch to a simple finished landscape. Puzzles 2 to 24 each add plants or surroundings while you match, then animals when you win, until the scene is full of life.
+Behind the board is an oil painting, one per chapter. Puzzles 1 to 5 each paint one stage of the landscape over a pencil sketch. Puzzles 6 to 24 each add plants or surroundings and animals, until the scene is full of life. The painting happens as part of the celebration when you win, and you can swipe through the finished stages afterward.
 
 There are 96 fixed levels, 24 per chapter, four six-level restoration milestones per chapter. Players see two or three concrete goals and a move budget. Swaps without matches cost no move. Cascades and Rain Showers credit each cleared resource once; gravity respects holes and barriers. Dry ground, litter and Water-only barriers introduce spatial planning without depicting natural old wood as harmful.
 
@@ -20,7 +20,7 @@ In portrait, the painting shows above the goals and a square board, and the whol
 
 Semantic labeled buttons, keyboard arrows/Enter/Space/Escape, visible focus/selection, polite settled feedback and a native modal support access. Outlines, cracks, special stripes, distinct symbols and completion text avoid reliance on color or audio alone. Motion follows the system with an override; stronger tile outlines are available. Compact phone cells are below the 44px aim and still need physical touch-accuracy review. No WCAG-conformance claim.
 
-Music, nature and effects have independent switches/levels; master mute retains choices. Playback waits for an intentional gesture, pauses in the background and stops on exit. Every essential outcome remains visible with sound and animation off.
+Music, nature and effects have independent switches/levels; master mute retains choices. Playback waits for the first touch or key, continues on every screen and stops in the background. Every essential outcome remains visible with sound and animation off.
 
 ## Evidence and remaining review
 

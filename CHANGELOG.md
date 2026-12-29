@@ -1,5 +1,14 @@
 Rewild — changelog
 
+## 0.4.0
+
+- Hold a critter and it follows your finger, while the neighbor it would trade with steps aside.
+- Winning is now a celebration, with the new part of the picture painted in front of you. Matches get bigger, longer cheers.
+- Each chapter's landscape now takes five puzzles to paint before more plants and animals arrive.
+- Swipe left or right while admiring a painting to add the next part or take the last one away.
+- Music and nature play on every screen unless muted, starting with your first touch.
+- The screen stays awake while you play.
+
 ## 0.3.2
 
 - Fixed the game staying on an old version after an update. New versions now show on the first visit with a connection, and saved progress is kept.

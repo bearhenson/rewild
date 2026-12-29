@@ -1,5 +1,13 @@
-// Made with the paintings. What each puzzle from 2 to 24 adds, and where its two pieces sit on the 1600 x 1000 canvas:
-// first the plants and surroundings painted while matching, then the animals that arrive with the win.
+// Puzzles 1 to 5 each paint one stage of the landscape, from the far distance forward.
+export const LANDSCAPE = {
+  alpine: ['the sky', 'the mountains', 'the far trees', 'the alpine meadow', 'the stream and its firs'],
+  forest: ['the canopy light', 'the misty trees', 'the mossy floor', 'the stream', 'the great trunks'],
+  river: ['the sky', 'the far mountains', 'the wooded hills', 'the green banks', 'the river'],
+  coast: ['the evening sky', 'the beach', 'the sea', 'the surf', 'the sea stacks']
+};
+
+// Made with the paintings. The 23 things puzzles 6 to 24 add, and where the two pieces of each sit on the 1600 x 1000 canvas:
+// first the plants and surroundings, then the animals that follow.
 export const ADDITIONS = {
   alpine: [
     ["the first lupines", [221, 612], [489, 753]],
@@ -102,3 +110,10 @@ export const ADDITIONS = {
     ["the living coast", [284, 43], [453, 137]]
   ]
 };
+
+// Which of those a puzzle adds. There are more than there are puzzles, so a few puzzles add two.
+export const additionsFor = number => {
+  const share = n => Math.max(0, Math.floor((n - 5) * 23 / 19));
+  return Array.from({ length: share(number) - share(number - 1) }, (_, i) => share(number - 1) + i);
+};
+export const paintedBy = (art, number) => LANDSCAPE[art][number - 1] ?? additionsFor(number).map(i => ADDITIONS[art][i][0]).join(' and ');

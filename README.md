@@ -10,7 +10,7 @@ Swap neighbors to match three or more of the same critter. Match four for a Rain
 
 No timer, lives, purchases or streak penalties. Hints and retries are free. Gentle mode adds eight moves to a new attempt. Replay restored levels, or stay with the habitat. Progress saves in this browser; different devices and browser origins have separate saves. The game works offline after its first complete load.
 
-Music, nature and effects have separate switches and volume controls. Master mute preserves those choices; Stop & Exit stops every layer. Sound begins after Play/Listen and pauses when the page backgrounds. Reduced motion, stronger outlines and keyboard play are available in Options.
+Music, nature and effects have separate switches and volume controls. Master mute preserves those choices. Sound begins with your first touch or key, plays on every screen and stops when the page is in the background. Reduced motion, stronger outlines and keyboard play are available in Options.
 
 ## Run locally
 

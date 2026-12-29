@@ -1,18 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planStrokes, strokesAt } from '../public/paint.js';
-import { ADDITIONS } from '../public/additions.js';
-
-test('progress maps onto painted layers and wildlife waits for the finished puzzle', () => {
-  const ends = [0, 100, 140, 300, 360, 380];
-  assert.equal(strokesAt(0, ends), 0);
-  assert.equal(strokesAt(0.25, ends), 100);
-  assert.equal(strokesAt(0.375, ends), 120);
-  assert.ok(strokesAt(0.999, ends) < 360);
-  assert.equal(strokesAt(1, ends), 380);
-  let last = 0;
-  for (let p = 0; p <= 1; p += 0.01) { const n = strokesAt(p, ends); assert.ok(n >= last); last = n; }
-});
+import { planStrokes } from '../public/paint.js';
+import { ADDITIONS, LANDSCAPE, additionsFor, paintedBy } from '../public/additions.js';
 
 test('strokes are repeatable, so a resumed painting looks the same, and skip unchanged canvas', () => {
   assert.deepEqual(planStrokes(2, () => true), planStrokes(2, () => true));
@@ -21,13 +10,19 @@ test('strokes are repeatable, so a resumed painting looks the same, and skip unc
   assert.ok(right.length && right.every(s => s.x > 800));
 });
 
-test('a later puzzle has one layer to paint and one that waits for the win', () => {
-  assert.equal(strokesAt(0.5, [0, 40, 50]), 20);
-  assert.ok(strokesAt(0.999, [0, 40, 50]) < 40);
-  assert.equal(strokesAt(1, [0, 40, 50]), 50);
+test('five puzzles paint the landscape, then the rest share every addition once and in order', () => {
+  const shared = Array.from({ length: 24 }, (_, i) => additionsFor(i + 1));
+  assert.ok(shared.slice(0, 5).every(list => list.length === 0));
+  assert.ok(shared.slice(5).every(list => list.length === 1 || list.length === 2));
+  assert.deepEqual(shared.flat(), Array.from({ length: 23 }, (_, i) => i));
+  for (const art of Object.keys(ADDITIONS)) {
+    assert.equal(LANDSCAPE[art].length, 5);
+    assert.equal(new Set(Array.from({ length: 24 }, (_, i) => paintedBy(art, i + 1))).size, 24);
+  }
+  assert.equal(paintedBy('alpine', 1), 'the sky');
 });
 
-test('puzzles 2 to 24 each add something of their own, placed on the canvas', () => {
+test('every addition is placed on the canvas', () => {
   for (const [chapter, additions] of Object.entries(ADDITIONS)) {
     assert.equal(additions.length, 23, chapter);
     assert.equal(new Set(additions.map(([name]) => name)).size, 23, chapter);
