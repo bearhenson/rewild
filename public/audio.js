@@ -54,6 +54,7 @@ export class CreekAudio {
       return { music, ambience };
     });
     this.effect = new AudioElement('./assets/audio/match.wav');
+    this.giggles = [1, 2, 3].map(n => new AudioElement(`./assets/audio/giggle${n}.wav`));
     this.onUnavailable = onUnavailable;
     this.unlocked = false;
     this.failed = false;
@@ -70,7 +71,7 @@ export class CreekAudio {
 
   unlock() {
     this.unlocked = true;
-    if (this.settings.effects) this.effect.load?.()?.catch(() => {});
+    if (this.settings.effects) for (const track of [this.effect, ...this.giggles]) track.load?.()?.catch(() => {});
     this.failed = false;
     // After a lock or a call, iPhone and iPad hold sound back until the next touch.
     if (context && context.state !== 'running') context.resume().catch(() => {});
@@ -119,7 +120,7 @@ export class CreekAudio {
         this.fade(element, volume);
       }
     }
-    if (!this.allowed('effects')) this.effect.pause();
+    if (!this.allowed('effects')) for (const track of [this.effect, ...this.giggles]) track.pause();
   }
 
   start(element, kind) {
@@ -150,10 +151,21 @@ export class CreekAudio {
     this.start(this.effect, 'effects');
   }
 
+  // The three giggles take turns, so quick tickles overlap instead of cutting each other off.
+  giggle(voice = 1) {
+    if (!this.allowed('effects')) return;
+    const track = this.giggles[this.turn = ((this.turn ?? -1) + 1) % 3];
+    track.pause();
+    track.currentTime = 0;
+    track.volume = this.settings.effectsVolume ?? 0.3;
+    track.playbackRate = voice * (0.96 + Math.random() * 0.08);
+    this.start(track, 'effects');
+  }
+
   suspend() {
     this.unlocked = false;
     for (const tracks of this.tracks) for (const track of Object.values(tracks)) this.stop(track);
-    this.effect.pause();
+    for (const track of [this.effect, ...this.giggles]) track.pause();
     clearInterval(this.timer); this.timer = null;
   }
 }

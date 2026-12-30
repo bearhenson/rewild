@@ -83,3 +83,14 @@ test('a pending play cannot restart muted audio; playback failure leaves gamepla
   failed.configure({ ...enabled, effects: false, ambience: false });
   assert.equal(failed.effect.paused, true);
 });
+
+test('giggles take turns, follow the effects switch and stop with the game', () => {
+  const audio = new CreekAudio(() => {}, FakeAudio);
+  audio.configure(enabled); audio.giggle();
+  assert.ok(audio.giggles.every(track => track.plays === 0));
+  audio.unlock(); audio.giggle(0.7); audio.giggle(1.4);
+  assert.deepEqual(audio.giggles.map(track => track.plays), [1, 1, 0]);
+  assert.ok(audio.giggles[0].playbackRate < audio.giggles[1].playbackRate);
+  audio.configure({ ...enabled, effects: false }); audio.giggle();
+  assert.ok(audio.giggles.every(track => track.paused));
+});

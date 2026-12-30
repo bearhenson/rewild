@@ -3,6 +3,7 @@ import { token, terrainToken } from './art.js';
 import { Painting, gallery } from './paint.js';
 import { paintedBy } from './additions.js';
 import { CreekAudio } from './audio.js';
+import { antic, roam } from './antics.js';
 import { CHAPTERS } from './chapters.js';
 import { LEVELS } from './levels.js';
 import { DEFAULT_PREFS, decodeSave, recordWin, unlocked } from './progress.js';
@@ -94,7 +95,7 @@ function syncSound() {
 }
 
 function canAnimate() {
-  return ['puzzle', 'won', 'rest'].includes(screen) && !document.body.classList.contains('reduced') && !document.hidden && !$('options').open;
+  return ['title', 'puzzle', 'won', 'rest'].includes(screen) && !document.body.classList.contains('reduced') && !document.hidden && !$('options').open;
 }
 
 function cancelFeedback() {
@@ -279,6 +280,53 @@ function goals(progress = game) {
   }
 }
 
+// The title critters are ticklish: a squish, a giggle, then a little romp. Tickle all six and the whole row joins in.
+const HEES = ['Hee hee!', 'Tee-hee!', 'That tickles!', 'Again!', 'Ha ha ha!', 'Wheee!'];
+const tickled = new Set();
+let hee = 0;
+function giggle(buddy, critter) {
+  const wanderer = buddy.firstElementChild, wool = wanderer.firstElementChild;
+  buddy.dataset.say = HEES[hee++ % HEES.length];
+  buddy.classList.add('giggling');
+  clearTimeout(buddy.timer);
+  buddy.timer = setTimeout(() => buddy.classList.remove('giggling'), 1300);
+  sound.giggle(critter.voice);
+  animate(wool, [{ scale: '1.25 .6' }, { scale: '.84 1.22' }, { scale: '1.12 .86' }, { scale: '.96 1.05' }, { scale: '1 1' }], 620, 'ease-out');
+  animate(wool, [0, -9, 9, -8, 8, -6, 5, 0].map(angle => ({ rotate: angle + 'deg' })), 800, 'linear');
+}
+async function romp(buddy, critter) {
+  const wanderer = buddy.firstElementChild;
+  // Tickled again on the way: it giggles, and finishes the romp it is on.
+  if (wanderer.getAnimations().length) return;
+  const { x, up } = roam(buddy.getBoundingClientRect(), innerWidth);
+  buddy.classList.add('romping');
+  await animate(wanderer, [{ transform: 'none', offset: 0 }, ...antic(critter.antic, x, up).map((frame, i, all) => ({ ...frame, offset: 0.18 + i / (all.length - 1) * 0.82 }))], 2300, 'linear');
+  buddy.classList.remove('romping');
+}
+$('token-line').addEventListener('click', e => {
+  const buddy = e.target.closest('.buddy');
+  if (!buddy) return;
+  const row = [...$('token-line').children], i = row.indexOf(buddy), critters = cast();
+  giggle(buddy, critters[i]);
+  $('giggles').textContent = `The ${critters[i].name.toLowerCase()} giggles.`;
+  if (canAnimate()) puff(buddy.getBoundingClientRect(), critters[i].yarn, 8);
+  tickled.add(i);
+  if (tickled.size < 6) {
+    romp(buddy, critters[i]);
+    for (const n of [i - 1, i + 1]) if (row[n]) animate(row[n].firstElementChild.firstElementChild, [{ rotate: '0deg' }, { rotate: (n - i) * 14 + 'deg' }, { rotate: (n - i) * -6 + 'deg' }, { rotate: '0deg' }], 600);
+    return;
+  }
+  tickled.clear();
+  $('giggles').textContent = 'All six critters giggle and dance together.';
+  row.forEach((friend, n) => setTimeout(() => {
+    if (!friend.isConnected || screen !== 'title') return;
+    if (n !== i) giggle(friend, critters[n]);
+    if (canAnimate()) puff(friend.getBoundingClientRect(), critters[n].yarn, 6);
+    const jump = friend.offsetWidth * 0.55;
+    animate(friend.firstElementChild, [0, 1, 0, 1, 0, 1, 0].map((high, step) => ({ transform: `translateY(${-high * jump}px) rotate(${step > 2 ? 360 : step * 120}deg) scale(${high ? '.95,1.08' : '1.1,.86'})` })).concat({ transform: 'rotate(360deg)' }), 1500, 'ease-in-out');
+  }, 350 + n * 130));
+});
+
 let updated = false;
 function setScreen(next) {
   if (updated && next === 'title') return location.reload();
@@ -294,8 +342,8 @@ function setScreen(next) {
   $('rest-controls').hidden = next !== 'rest';
   $('start').textContent = resumable() ? 'Keep playing' : completed === 96 ? 'Visit your watershed' : 'Play';
   if (next === 'title') {
-    $('token-line').innerHTML = cast().map(token).join('');
-    $('token-line').setAttribute('aria-label', 'Crocheted critters: ' + cast().map(c => c.name.toLowerCase()).join(', '));
+    tickled.clear();
+    $('token-line').innerHTML = cast().map(c => `<button class="buddy" type="button" aria-label="Tickle the ${c.name.toLowerCase()}"><span>${token(c)}</span></button>`).join('');
   }
   $('welcome-place').textContent = completed === 96 ? 'All 96 places restored' : (resumable() ? currentLevel()?.title ?? 'The Quiet Creek' : LEVELS[completed].title) + (completed ? ' · ' + completed + ' of 96 restored' : '');
   $('visit').hidden = !legacyGame?.restored;
@@ -303,10 +351,11 @@ function setScreen(next) {
   syncSound(); stayAwake(); showControls();
 }
 
-// While you admire a painting, its controls step aside after a few seconds, or at a tap on the art. A tap or a key brings them back.
-let settling = 0;
+// While you admire a painting, its controls step aside after a few seconds, or at a tap on the art. A tap, a key or a moving mouse brings them back.
+let settling = 0, resting = null;
 function showControls(shown = true) {
   clearTimeout(settling);
+  resting = null;
   document.body.classList.toggle('quiet', !shown && screen === 'rest');
   if (shown && screen === 'rest') settling = setTimeout(() => showControls($('options').open), 3500);
 }
@@ -690,6 +739,12 @@ document.addEventListener('pointerup', e => {
 for (const type of ['pointermove', 'focusin', 'click']) document.addEventListener(type, e => {
   if (screen === 'rest' && (type === 'focusin' || (!document.body.classList.contains('quiet') && (type === 'pointermove' || e.target.closest('button'))))) showControls();
 });
+// A mouse or trackpad, on an iPhone or iPad too. A few pixels of drift, such as from the click that hid them, don't count.
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !document.body.classList.contains('quiet')) return;
+  resting ??= { x: e.clientX, y: e.clientY };
+  if (Math.hypot(e.clientX - resting.x, e.clientY - resting.y) > 6) showControls();
+});
 // The first key only brings the controls back, so nothing unseen is pressed.
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('quiet') || ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -710,8 +765,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => sound.suspend());
 // A critter fidgets now and then, so a resting board still feels alive.
 setInterval(() => {
-  if (busy || drag || screen !== 'puzzle') return;
-  const critter = cells[Math.floor(Math.random() * 64)].querySelector('.token');
+  if (busy || drag || !['title', 'puzzle'].includes(screen)) return;
+  const tokens = document.querySelectorAll(screen === 'title' ? '.buddy:not(.giggling, .romping) .token' : '#board .token'), critter = tokens[Math.floor(Math.random() * tokens.length)];
   animate(critter, [{ transform: 'none' }, { transform: 'rotate(-9deg) translateY(-5%)' }, { transform: 'rotate(8deg)' }, { transform: 'none' }], 620);
 }, 2400);
 load(); applyPrefs(); setScreen('title');

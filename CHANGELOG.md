@@ -1,5 +1,11 @@
 Rewild — changelog
 
+## 0.4.2
+
+- Tickle the critters on the title screen. They squish, giggle and romp about, each in its own way. Tickle all six for a surprise.
+- The title critters now stay on screen in short, wide windows.
+- The controls are see-through while you admire a painting, and moving a mouse brings them back.
+
 ## 0.4.1
 
 - A critter that becomes a Rain Shower glows blue until you use it, with arrows along the line it will clear. Setting it off sends rain along that line.

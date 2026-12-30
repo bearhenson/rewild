@@ -40,9 +40,14 @@ body:is([data-screen=atlas],[data-screen=finale]) .scene{display:none}
 .tagline{background:var(--paper);padding:9px 20px 5px;border-radius:5px;rotate:-1deg;font-weight:800;font-size:clamp(17px,2.3vw,25px);box-shadow:0 4px 10px var(--shade)}
 #start{min-width:200px;font-size:30px;padding-block:17px 12px;margin-top:4px}
 .place{background:var(--paper);border-radius:20px;padding:6px 16px 3px;font-size:16px}
-.token-line{display:flex;flex-wrap:wrap;justify-content:center;max-width:min(1180px,170dvh);margin-top:auto}
-.token-line .token{width:min(16.6%,29dvh);height:auto;aspect-ratio:1;animation:bob 3.6s ease-in-out infinite}
-.token-line .token:nth-child(2n){animation-delay:-1.3s;margin-top:12px}.token-line .token:nth-child(3n){animation-delay:-2.3s}
+.token-line{display:flex;flex-wrap:wrap;justify-content:center;max-width:min(1180px,134dvh);margin-top:auto}
+.buddy{position:relative;width:min(16.6%,27dvh);aspect-ratio:1;padding:0;border:0;border-radius:30%;background:none}.buddy>span{display:block;pointer-events:none}.romping{z-index:2}
+.token-line .token{display:block;width:100%;height:auto;transform-origin:50% 88%;transition:scale .1s;animation:bob 3.6s ease-in-out infinite}
+.buddy:active .token{scale:1.16 .74}
+/* The giggle is seen as well as heard. */
+.giggling::after{content:attr(data-say);position:absolute;z-index:3;left:50%;top:-14px;translate:-50%;rotate:-4deg;padding:7px 13px 3px;border-radius:18px;background:var(--paper);box-shadow:0 3px 8px var(--shade);font-size:17px;font-weight:800;white-space:nowrap;pointer-events:none;animation:cheer .3s cubic-bezier(.2,1.6,.4,1)}
+.buddy:nth-child(2n){margin-top:12px}.buddy:nth-child(2n) .token{animation-delay:-1.3s}.buddy:nth-child(3n) .token{animation-delay:-2.3s}
+@media (min-aspect-ratio:1/1) and (max-height:760px){#welcome h1 img{width:77dvh}}
 @keyframes bob{50%{transform:translateY(-6px) rotate(2.5deg)}}
 body[data-screen=title] .tools{top:calc(12px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
 body:not([data-screen=puzzle]) :is(#map,#hint){display:none}
@@ -115,10 +120,11 @@ body[data-screen=puzzle] .tools{bottom:calc(10px + env(safe-area-inset-bottom));
   body:is([data-screen=puzzle],[data-screen=lost]) .scene{height:calc(100dvh - var(--bar) - min(100vw - 8px,100dvh - 236px,720px)*.8);object-position:46% 62%}
   /* Laid over the canvas, because masking it would redo the mask for every brush stroke. */
   body:is([data-screen=puzzle],[data-screen=lost]) #main::before{content:"";position:fixed;inset:0 0 auto;height:calc(100dvh - var(--bar) - min(100vw - 8px,100dvh - 236px,720px)*.8 + 1px);background:linear-gradient(transparent 82%,var(--canvas));pointer-events:none}
-  .token-line .token{width:32%;max-width:210px;margin-block:-1.5%}
-  .token-line .token:nth-child(2n){margin-top:0}
+  .buddy{width:32%;max-width:210px;margin-block:-1.5%}
+  .buddy:nth-child(2n){margin-top:-1.5%}
   .token-line{margin-top:auto}
 }
+@media (max-aspect-ratio:1/1) and (max-height:600px){.token-line{max-width:42dvh}}
 /* Short phones (browser bars showing): the title gives its place to the goals so the painting keeps its own. */
 @media (max-aspect-ratio:1/1) and (max-height:740px){
   #puzzle{--b:min(100vw - 8px,100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom));grid-template:"goals moves" auto "rule rule" 1fr "board board" auto / 1fr auto}
@@ -151,10 +157,10 @@ body[data-screen=puzzle] .tools{bottom:calc(10px + env(safe-area-inset-bottom));
   .moves{width:84px}
   #level-rule{margin:0 0 66px;font-size:15px;padding-block:8px 5px;max-width:320px}
   body[data-screen=puzzle] .tools{bottom:10px}
-  #welcome{padding-top:8px;gap:5px}
-  #welcome h1 img{width:min(56vw,88dvh)}
+  #welcome{padding-top:8px;gap:3px}
+  #welcome h1 img{width:min(56vw,60dvh)}
   #start{font-size:22px;min-height:48px;padding-block:10px 6px}.tagline{padding-block:5px 2px}
-  .token-line .token{width:min(16.6%,22dvh)}
+  .buddy{width:min(16.6%,19dvh)}
 }
 
 /* The win: a cheer above the painting, the cast below it, and wool everywhere. */
@@ -197,7 +203,16 @@ body[data-screen=rest] .tools{top:calc(12px + env(safe-area-inset-top));right:14
 body[data-screen=rest]{touch-action:pan-y pinch-zoom}body[data-screen=rest] .scene{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 #rest-controls h2{font-size:24px}#rest-place:empty{display:none}#rest-controls .secondary{white-space:nowrap}
 #rest-controls,body[data-screen=rest] .tools{transition:opacity .6s}
-.quiet #rest-controls,.quiet .tools{opacity:0;pointer-events:none}
+.quiet #rest-controls,.quiet .tools{opacity:0;pointer-events:none}.quiet{cursor:none}
+/* Tinted glass, so the painting carries on behind the controls. Text keeps a pale glow and stays solid. */
+@media not (prefers-reduced-transparency:reduce){
+  body[data-screen=rest]:not(.contrast){
+    #rest-controls{background:rgb(255 246 226/.42);border-color:rgb(255 246 226/.6);box-shadow:0 6px 18px rgb(15 30 20/.18);backdrop-filter:blur(2px);text-shadow:0 0 5px #fff6e2,0 0 10px #fff6e2}
+    #rest-place{color:var(--ink)}
+    :is(.tools button,.secondary,.quiet-button){background:rgb(255 246 226/.5);border-color:rgb(255 246 226/.75);box-shadow:0 2px 8px rgb(15 30 20/.2)}
+    .primary{background:rgb(150 48 26/.72);border-color:rgb(255 214 200/.55);box-shadow:0 3px 10px rgb(15 30 20/.25);text-shadow:0 1px 3px #5c1a0b,0 0 6px #5c1a0b}
+  }
+}
 @media (max-height:560px){#rest-controls{display:flex;align-items:center;gap:16px;bottom:8px;padding:6px 14px}#rest-controls h2{font-size:19px}#rest-controls .actions{flex-wrap:nowrap;margin:0}#rest-controls .secondary{padding-inline:12px;font-size:16px}#rest-next{flex:1 0 190px;font-size:17px;line-height:1.1;padding:8px 14px 5px;min-height:46px}#rest-place{display:none}}
 /* A tall screen would crop most of a finished painting, so it hangs whole, framed on the linen. */
 @media (max-aspect-ratio:1/1){
