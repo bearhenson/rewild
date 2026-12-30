@@ -70,6 +70,26 @@ test('dry ground requires Water on its cell; litter accepts adjacent matches; ch
   }
 });
 
+test("the water helper's Rain Shower waters its whole line, even when another shower sets it off; other showers don't", () => {
+  // Swapping 1 and 9 lines up three of a kind on the top row, with a shower at 0 that clears that row.
+  const play = (resource, setUp = () => {}) => {
+    const state = newGame(1, 6); state.board = patterned(); state.terrain = Array(64).fill(null);
+    for (const i of [0, 2, 9]) state.board[i] = resource;
+    state.board[1] = (resource + 1) % 6; state.board[6] = 2; state.specials[0] = 1;
+    for (const i of [5, 6, 40]) state.terrain[i] = 'dry';
+    setUp(state);
+    assert.ok(state.board[5] !== 0 && state.board[6] !== 0 && state.board[40] !== 0 && !matches(state.board).length);
+    return swap(state, 1, 9).frames[0];
+  };
+  const hares = play(0);
+  assert.equal(hares.progress.dry, 2); assert.deepEqual([5, 6, 40].map(i => hares.terrainAfter[i]), [null, null, 'dry']);
+  assert.equal(play(1).progress.dry, 0);
+  // The row shower sets off a column shower at 4: only a water helper's own column is watered.
+  const chain = helper => play(1, state => { state.board[4] = helper; state.specials[4] = 2; state.terrain[12] = 'dry'; state.board[12] = 3; });
+  assert.equal(chain(0).terrainAfter[12], null); assert.equal(chain(0).terrainAfter[5], 'dry');
+  assert.equal(chain(5).terrainAfter[12], 'dry');
+});
+
 test('campaign saves validate terrain, special tiles, unlocks, finite settings and legacy mute without losing runs', () => {
   const game = newGame(LEVELS[0].seed, 0);
   assert.equal(newGame(1, 0, true).moves, LEVELS[0].moves + 8);

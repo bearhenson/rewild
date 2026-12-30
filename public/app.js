@@ -245,7 +245,7 @@ function paint(board = game?.board, specials = game?.specials, terrain = game?.t
     const kind = terrain?.[i], special = specials?.[i] ?? 0;
     const look = cast()[board[i]]?.art ?? kind;
     if (b.dataset.look !== look) { b.dataset.look = look; b.innerHTML = board[i] >= 0 ? token(cast()[board[i]]) : terrainToken(kind); }
-    b.setAttribute('aria-label', (board[i] >= 0 ? cast()[board[i]].name : GOAL_LABELS[kind] ?? 'Outside the board') + (kind === 'dry' ? ', dry ground' : '') + (special ? ', Rain Shower, clears its ' + (special === 1 ? 'row' : 'column') + ' when matched' : '') + ', row ' + (Math.floor(i / 8) + 1) + ', column ' + (i % 8 + 1));
+    b.setAttribute('aria-label', (board[i] >= 0 ? cast()[board[i]].name : GOAL_LABELS[kind] ?? 'Outside the board') + (kind === 'dry' ? ', dry ground' : '') + (special ? ', Rain Shower, clears ' + (board[i] === 0 ? 'and waters ' : '') + 'its ' + (special === 1 ? 'row' : 'column') + ' when matched' : '') + ', row ' + (Math.floor(i / 8) + 1) + ', column ' + (i % 8 + 1));
     b.setAttribute('aria-pressed', String(selected === i));
     b.setAttribute('aria-disabled', String(board[i] < 0));
     b.disabled = kind === 'void';
@@ -427,7 +427,7 @@ function begin(fresh = false, id) {
   setScreen('puzzle'); prepareGoals(); paint(); goals(); updateTabStops();
   $('level-title').textContent = currentLevel()?.title ?? 'The Quiet Creek';
   $('level-kicker').textContent = currentLevel() ? CHAPTERS[currentLevel().chapter].title + ' · ' + currentLevel().number + ' / 24' + (game.assisted ? ' · Gentle' : '') : 'The Quiet Creek';
-  const rule = game.terrain?.includes('channel') ? `Barriers: match ${cast()[0].plural} beside them.` : game.terrain?.includes('debris') ? 'Litter: match beside it. Keep the old wood.' : game.terrain?.includes('dry') ? `Dry ground: match ${cast()[0].plural} on the cracked squares.` : currentLevel()?.rain ? 'Match 4 to make a glowing Rain Shower. Match it again to clear its line.' : 'Swap two neighbors to line up 3 of the same critter.';
+  const rule = game.terrain?.includes('channel') ? `Barriers: match ${cast()[0].plural} beside them.` : game.terrain?.includes('debris') ? 'Litter: match beside it. Keep the old wood.' : game.terrain?.includes('dry') ? `Dry ground: match ${cast()[0].plural}, or send their Rain Shower, over the cracked squares.` : currentLevel()?.rain ? 'Match 4 to make a glowing Rain Shower. Match it again to clear its line.' : 'Swap two neighbors to line up 3 of the same critter.';
   $('level-rule').textContent = rule; $('level-rule').hidden = false;
   say(goalSummary() + '. ' + rule + ' Hints are always free.');
   cells[focused].focus({ preventScroll: true });

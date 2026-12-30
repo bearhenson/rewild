@@ -110,13 +110,15 @@ export function swap(state, a, b) {
       created.set(anchor, run.direction);
     }
     const frame = { board: [...next.board], cleared: [], fallFrom: [], fallRows: [], specials: next.specials ? [...next.specials] : undefined, terrain: next.terrain ? [...next.terrain] : undefined };
-    const activated = new Set();
+    const activated = new Set(), watered = new Set();
     if (next.specials) for (const i of clear) {
       if (!next.specials[i] || activated.has(i)) continue;
       activated.add(i);
       for (let n = 0; n < 8; n++) {
         const cell = next.specials[i] === 1 ? Math.floor(i / 8) * 8 + n : i % 8 + n * 8;
         if (next.terrain[cell] !== 'void') clear.add(cell);
+        // The water helper's shower waters its whole line, whoever is standing there.
+        if (next.board[i] === 0) watered.add(cell);
       }
     }
     for (const i of created.keys()) clear.delete(i);
@@ -125,7 +127,7 @@ export function swap(state, a, b) {
       const resource = RESOURCE_KEYS[next.board[i]];
       if (resource && (state.levelId !== undefined || next.board[i] < 2)) next[resource]++;
       if (!next.terrain) continue;
-      if (next.terrain[i] === 'dry' && next.board[i] === 0) { next.dry++; next.terrain[i] = null; }
+      if (next.terrain[i] === 'dry' && (next.board[i] === 0 || watered.has(i))) { next.dry++; next.terrain[i] = null; }
       if (['debris', 'channel'].includes(next.terrain[i])) opened.add(i);
       for (const neighbor of [i - 8, i - 1, i + 1, i + 8]) {
         if (!adjacent(i, neighbor)) continue;

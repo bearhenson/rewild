@@ -1,5 +1,9 @@
 Rewild — changelog
 
+## 0.4.3
+
+- A Rain Shower from the water helper (hare, tree frog, otter or orca) now waters every dry square in its line, whichever critter is standing there.
+
 ## 0.4.2
 
 - Tickle the critters on the title screen. They squish, giggle and romp about, each in its own way. Tickle all six for a surprise.

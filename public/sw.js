@@ -1,4 +1,4 @@
-const CACHE = 'rewild-v17';
+const CACHE = 'rewild-v18';
 // Needed to open the game. Kept small, so an update finishes even on a short visit.
 const CORE = ['./', './index.html', './style.css', './app.js', './engine.js', './art.js', './paint.js', './additions.js', './antics.js', './audio.js', './chapters.js', './levels.js', './progress.js', './assets/icon/favicon.png', './assets/icon/bear-180.png', './manifest.webmanifest', './assets/art/logo.webp', './assets/fonts/grandstander.woff2'];
 // Paintings, critters and sound: saved for offline play while the game is open, picking up where the last visit stopped.

@@ -6,7 +6,7 @@ Match a little. Grow a world.
 
 A cozy match-3 journey through a fictional Olympic Peninsula watershed. Restore 96 little places across The Alpine Edge, The Hall of Mosses, The Salmon River and The Wild Pacific. Each chapter has 24 puzzles and four restoration milestones; the ocean finale reveals the connected world. Every chapter has its own cast of six crochet critters and one oil painting that grows from a sketch to a finished scene as you play.
 
-Swap neighbors to match three or more of the same critter. Match four for a Rain Shower, then match that critter again to clear its line. Each chapter's water helper (hare, frog, otter or orca) waters cracked ground and opens blue human-made barriers beside it; any match beside litter clears it. Natural logs and driftwood stay in the scenery.
+Swap neighbors to match three or more of the same critter. Match four for a Rain Shower, then match that critter again to clear its line. Each chapter's water helper (hare, frog, otter or orca) waters cracked ground, by a match on it or a Rain Shower across it, and opens blue human-made barriers beside it; any match beside litter clears it. Natural logs and driftwood stay in the scenery.
 
 No timer, lives, purchases or streak penalties. Hints and retries are free. Gentle mode adds eight moves to a new attempt. Replay restored levels, or stay with the habitat. Progress saves in this browser; different devices and browser origins have separate saves. The game works offline after its first complete load.
 
