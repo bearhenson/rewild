@@ -1,5 +1,13 @@
 Rewild — changelog
 
+## 0.4.1
+
+- A critter that becomes a Rain Shower glows blue until you use it, with arrows along the line it will clear. Setting it off sends rain along that line.
+- Dry ground now looks like cracked earth.
+- The Alpine Edge has a new painting, with a mountain lake that feeds the stream.
+- The Hall of Mosses and the Salmon River have new paintings too, with water that winds away into the distance.
+- The controls fade away while you admire a painting. Tap to hide or show them, and play the next puzzle from there.
+
 ## 0.4.0
 
 - Hold a critter and it follows your finger, while the neighbor it would trade with steps aside.

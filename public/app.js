@@ -151,6 +151,17 @@ function collect(frame) {
   }
 }
 
+// Rain sweeps outward along the row or column a Rain Shower clears.
+function pour(i, special) {
+  if (!canAnimate()) return;
+  const row = special === 1, first = cells[row ? i - i % 8 : i % 8].getBoundingClientRect(), from = cells[i].getBoundingClientRect(), long = first.width * 8, rain = document.createElement('i');
+  rain.className = 'pour ' + (row ? 'across' : 'down');
+  rain.style.cssText = `left:${first.x}px;top:${first.y}px;width:${row ? long : first.width}px;height:${row ? first.height : long}px;transform-origin:${from.x - first.x + first.width / 2}px ${from.y - first.y + first.height / 2}px`;
+  document.body.append(rain);
+  const thin = row ? 'scale(.12,.8)' : 'scale(.8,.12)';
+  animate(rain, [{ transform: thin, opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.45 }, { transform: 'none', opacity: 0 }], 620).finally(() => rain.remove());
+}
+
 // Little tufts of wool where a critter was.
 function puff(box, colour, count) {
   for (let n = 0; n < count; n++) {
@@ -289,7 +300,15 @@ function setScreen(next) {
   $('welcome-place').textContent = completed === 96 ? 'All 96 places restored' : (resumable() ? currentLevel()?.title ?? 'The Quiet Creek' : LEVELS[completed].title) + (completed ? ' · ' + completed + ' of 96 restored' : '');
   $('visit').hidden = !legacyGame?.restored;
   if (!['atlas', 'finale', 'won'].includes(next)) landscape();
-  syncSound(); stayAwake();
+  syncSound(); stayAwake(); showControls();
+}
+
+// While you admire a painting, its controls step aside after a few seconds, or at a tap on the art. A tap or a key brings them back.
+let settling = 0;
+function showControls(shown = true) {
+  clearTimeout(settling);
+  document.body.classList.toggle('quiet', !shown && screen === 'rest');
+  if (shown && screen === 'rest') settling = setTimeout(() => showControls($('options').open), 3500);
 }
 
 // iPhone and iPad dim after a few seconds without a touch, which is just when a puzzle needs thinking about.
@@ -359,7 +378,7 @@ function begin(fresh = false, id) {
   setScreen('puzzle'); prepareGoals(); paint(); goals(); updateTabStops();
   $('level-title').textContent = currentLevel()?.title ?? 'The Quiet Creek';
   $('level-kicker').textContent = currentLevel() ? CHAPTERS[currentLevel().chapter].title + ' · ' + currentLevel().number + ' / 24' + (game.assisted ? ' · Gentle' : '') : 'The Quiet Creek';
-  const rule = game.terrain?.includes('channel') ? `Barriers: match ${cast()[0].plural} beside them.` : game.terrain?.includes('debris') ? 'Litter: match beside it. Keep the old wood.' : game.terrain?.includes('dry') ? `Dry ground: match ${cast()[0].plural} on the cracked cells.` : currentLevel()?.rain ? 'Match 4 for a Rain Shower; match it again to clear its line.' : 'Swap two neighbors to line up 3 of the same critter.';
+  const rule = game.terrain?.includes('channel') ? `Barriers: match ${cast()[0].plural} beside them.` : game.terrain?.includes('debris') ? 'Litter: match beside it. Keep the old wood.' : game.terrain?.includes('dry') ? `Dry ground: match ${cast()[0].plural} on the cracked squares.` : currentLevel()?.rain ? 'Match 4 to make a glowing Rain Shower. Match it again to clear its line.' : 'Swap two neighbors to line up 3 of the same critter.';
   $('level-rule').textContent = rule; $('level-rule').hidden = false;
   say(goalSummary() + '. ' + rule + ' Hints are always free.');
   cells[focused].focus({ preventScroll: true });
@@ -407,6 +426,7 @@ async function play(a, b) {
       cheer(frame, index);
       sound.cue(index);
       collect(frame);
+      for (const i of frame.cleared) if (frame.specials?.[i]) pour(i, frame.specials[i]);
       await Promise.all(frame.cleared.map(i => animate(cells[i].firstElementChild, [{ transform: 'scale(1)' }, { transform: 'scale(1.3,.85)', offset: 0.25 }, { transform: 'translateY(-14%) scale(1.12,1.3) rotate(9deg)', offset: 0.6 }, { transform: 'scale(0) rotate(-20deg)' }], 340)));
       Object.assign(shown, frame.progress);
       goals(shown);
@@ -602,12 +622,14 @@ async function hangPictures(index) {
 function observe(id = null) {
   restLevel = id;
   label();
-  setScreen('rest'); $('leave').focus();
+  setScreen('rest'); $(completed < 96 ? 'rest-next' : 'leave').focus();
 }
 function label() {
   const level = LEVELS[restLevel];
   $('rest-title').textContent = level ? level.title : 'The Quiet Creek';
   $('rest-place').textContent = level ? CHAPTERS[level.chapter].title + ' · ' + level.number + ' of 24 · ' + addition(level) : '';
+  $('rest-next').hidden = completed === 96;
+  if (completed < 96) $('rest-next').textContent = 'Play ' + LEVELS[completed].title;
   $('replay').hidden = $('earlier').hidden = $('later').hidden = !level;
   $('earlier').setAttribute('aria-disabled', String(restLevel === 0));
   $('later').setAttribute('aria-disabled', String(restLevel === completed - 1));
@@ -652,6 +674,7 @@ $('ending-primary').addEventListener('click', () => {
 $('ending-secondary').addEventListener('click', () => { if (screen === 'won') observe(game.levelId); else openAtlas(); });
 $('ending-atlas').addEventListener('click', () => { previewChapter = currentLevel()?.chapter ?? 0; openAtlas(game.levelId); });
 $('leave').addEventListener('click', () => { previewChapter = chapterForScene(); openAtlas(restLevel); });
+$('rest-next').addEventListener('click', () => begin(false, completed));
 $('replay').addEventListener('click', () => begin(true, restLevel));
 $('earlier').addEventListener('click', () => turn(-1));
 $('later').addEventListener('click', () => turn(1));
@@ -662,7 +685,17 @@ document.addEventListener('pointerup', e => {
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
   swipe = null;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+  else if (Math.hypot(dx, dy) < 10 && !e.target.closest('#rest-controls')) showControls(document.body.classList.contains('quiet'));
 });
+for (const type of ['pointermove', 'focusin', 'click']) document.addEventListener(type, e => {
+  if (screen === 'rest' && (type === 'focusin' || (!document.body.classList.contains('quiet') && (type === 'pointermove' || e.target.closest('button'))))) showControls();
+});
+// The first key only brings the controls back, so nothing unseen is pressed.
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('quiet') || ['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (['Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); }
+  showControls();
+}, true);
 document.addEventListener('keydown', e => { if (!$('options').open && ['ArrowLeft', 'ArrowRight'].includes(e.key)) turn(e.key === 'ArrowRight' ? 1 : -1); });
 // Browsers allow sound only after a touch or key, so any of them will do, on any screen.
 for (const type of ['pointerup', 'click', 'keydown']) document.addEventListener(type, () => { sound.unlock(); stayAwake(); }, true);

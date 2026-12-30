@@ -61,6 +61,7 @@ body:not([data-screen=puzzle]) :is(#map,#hint){display:none}
 .goals{grid-area:goals;justify-self:center;display:flex;gap:clamp(16px,4vw,30px);padding:5px clamp(14px,3vw,24px)}
 .goal{display:flex;align-items:center;gap:6px;line-height:1.05}
 .goal-icon,.goal-icon .token{display:block;width:clamp(40px,7vw,60px);aspect-ratio:1;height:auto}
+.goal-icon [src$="dry.webp"]{scale:.84}
 .goal strong{display:block;font-size:clamp(18px,3vw,26px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .goal div span{font-size:clamp(13px,1.9vw,16px)}
 .goal.done strong{color:#2f6d2a}
@@ -79,6 +80,17 @@ body:not([data-screen=puzzle]) :is(#map,#hint){display:none}
 .cell .token{pointer-events:none;position:relative;display:block;width:100%;height:100%;-webkit-user-drag:none;will-change:transform}
 .cell:focus-visible{outline:0;box-shadow:none;z-index:2}
 .cell:focus-visible::before{box-shadow:0 0 0 3px #fff,0 0 0 6px #183e57}
+/* Cracked earth shows around the critter standing on it. */
+.dry::before{inset:0;border-radius:12%;background:url(./assets/art/dry.webp) center/100% 100%}
+.dry .token{scale:.8}
+/* A Rain Shower glows for as long as it lasts, with water arrows along the line it will clear. */
+:is(.special-row,.special-column){z-index:1}
+:is(.special-row,.special-column)::before{background:radial-gradient(circle,#fff 30%,#a5e6ff 62%,#4fc0f5);box-shadow:0 0 0 2px #fff,0 0 calc(var(--b)*.022) calc(var(--b)*.011) #18a4ee}
+:is(.special-row,.special-column):not(.selected,.hinted)::before{animation:glow 1.6s ease-in-out infinite}
+.dry:is(.special-row,.special-column)::before{background:radial-gradient(circle,#fffc 25%,#7fd8ff80 65%,#4fc0f570),url(./assets/art/dry.webp) center/100% 100%}
+:is(.special-row,.special-column)::after{content:"";position:absolute;inset:-3%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 42.5 3.5 50 10 57.5M90 42.5 96.5 50 90 57.5' stroke='%23fff' stroke-width='7.5' stroke-opacity='.85'/%3E%3Cpath d='M10 42.5 3.5 50 10 57.5M90 42.5 96.5 50 90 57.5' stroke='%231a74b5' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%;pointer-events:none}
+.special-column::after{rotate:90deg}
+@keyframes glow{50%{opacity:.62}}
 .cell.selected{z-index:3}
 .cell.selected::before{background:#fff6e2;box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ink)}
 .cell.selected .token{animation:hop .7s ease-in-out infinite}
@@ -87,16 +99,16 @@ body:not([data-screen=puzzle]) :is(#map,#hint){display:none}
 .cell.hinted .token{animation:hop .7s ease-in-out 4}
 @keyframes hop{0%,100%{transform:scale(1.1)}40%{transform:translateY(-9%) scale(1.08,1.16)}85%{transform:scale(1.18,1.04)}}
 .void{visibility:hidden}
-.dry::before{background:#c79a62;box-shadow:inset 0 0 0 2px #7e5f3e;border-radius:12%}
 :is(.debris,.channel)::before{background:rgba(120,130,120,.3)}
-:is(.special-row,.special-column)::after{content:"";position:absolute;inset:6% -1%;border-block:3px dashed #1f6f9c;pointer-events:none}
-.special-column::after{inset:-1% 6%;border-block:0;border-inline:3px dashed #1f6f9c}
 .contrast .cell::before{box-shadow:inset 0 0 0 2px #5b4a30}
 .contrast .cell .token{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+.contrast :is(.special-row,.special-column)::before{box-shadow:0 0 0 2px #fff,0 0 0 5px #0b5c94}
 .contrast .cell.selected::before{box-shadow:0 0 0 3px #fff,0 0 0 7px #000}
 #combo{position:absolute;z-index:6;top:44%;left:50%;translate:-50% -50%;width:max-content;max-width:94%;text-align:center;font-size:clamp(36px,calc(var(--b)*.105),66px);font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:8px var(--yarn);paint-order:stroke fill;rotate:-4deg;pointer-events:none}
 #combo.big{font-size:clamp(42px,calc(var(--b)*.13),84px)}
 .hop{position:fixed;z-index:9;pointer-events:none}.hop .token{width:100%;height:100%}
+.pour{position:fixed;z-index:7;border-radius:99px;background:repeating-linear-gradient(100deg,#fff 0 3px,#0000 3px 13px),linear-gradient(#5ccbff00,#5ccbffd9 25% 75%,#5ccbff00);pointer-events:none}
+.pour.down{background:repeating-linear-gradient(10deg,#fff 0 3px,#0000 3px 13px),linear-gradient(90deg,#5ccbff00,#5ccbffd9 25% 75%,#5ccbff00)}
 .tuft{position:fixed;z-index:8;width:12px;height:8px;margin:-4px -6px;border-radius:50% 40%;pointer-events:none}
 body[data-screen=puzzle] .tools{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;translate:-50%;gap:clamp(18px,7vw,48px)}
 @media (max-aspect-ratio:1/1){
@@ -184,7 +196,9 @@ body[data-screen=rest] .tools{top:calc(12px + env(safe-area-inset-top));right:14
 .turn{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:10px}.turn .quiet-button{width:46px;padding:4px 0 0;font-size:28px;line-height:1}.turn [aria-disabled=true]{opacity:.35;cursor:default}
 body[data-screen=rest]{touch-action:pan-y pinch-zoom}body[data-screen=rest] .scene{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 #rest-controls h2{font-size:24px}#rest-place:empty{display:none}#rest-controls .secondary{white-space:nowrap}
-@media (max-height:560px){#rest-controls{display:flex;align-items:center;gap:16px;bottom:8px;padding:6px 14px}#rest-controls h2{font-size:19px}#rest-controls .actions{flex-wrap:nowrap;margin:0}#rest-place{display:none}}
+#rest-controls,body[data-screen=rest] .tools{transition:opacity .6s}
+.quiet #rest-controls,.quiet .tools{opacity:0;pointer-events:none}
+@media (max-height:560px){#rest-controls{display:flex;align-items:center;gap:16px;bottom:8px;padding:6px 14px}#rest-controls h2{font-size:19px}#rest-controls .actions{flex-wrap:nowrap;margin:0}#rest-controls .secondary{padding-inline:12px;font-size:16px}#rest-next{flex:1 0 190px;font-size:17px;line-height:1.1;padding:8px 14px 5px;min-height:46px}#rest-place{display:none}}
 /* A tall screen would crop most of a finished painting, so it hangs whole, framed on the linen. */
 @media (max-aspect-ratio:1/1){
   body:is([data-screen=rest],[data-screen=won]){background:var(--canvas) url(./assets/art/linen.webp)}
